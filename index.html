@@ -17,8 +17,10 @@
     }
     .card:active { transform: scale(0.98); }
     .card-full { grid-column: 1 / -1; }
-    .badge { font-size: 0.72rem; background: #2563eb; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 0.72rem; background: #2563eb; padding: 2px 8px; border-radius: 999px; display: inline-block; }
     .badge-char { background: #0d9488; }
+    .best-tag { font-size: 0.74rem; color: #fbbf24; font-weight: 700; }
     .title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
     .desc { font-size: 0.8rem; color: #cbd5e1; }
     .stage {
@@ -35,7 +37,12 @@
       width: 100%; height: 280px; background: #020617;
       border-radius: 10px; display: block; touch-action: none;
     }
-    .hud { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.88rem; color: #e2e8f0; gap: 8px; }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; font-size: 0.88rem; color: #e2e8f0; gap: 8px; flex-wrap: wrap;
+    }
+    .scores { display: flex; gap: 12px; }
+    .best-text { color: #fbbf24; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -45,17 +52,26 @@
 
     <div id="catalog" class="grid">
       <button class="card card-full" onclick="openGame('runner')">
-        <span class="badge badge-char">Karakter Runner</span>
+        <div class="card-top">
+          <span class="badge badge-char">Karakter Runner</span>
+          <span class="best-tag" id="best-card-runner">Best: 0</span>
+        </div>
         <div class="title">Runny Bot</div>
         <div class="desc">Bantu karakter Runny melompati rintangan sambil berlari kencang.</div>
       </button>
       <button class="card" onclick="openGame('tap')">
-        <span class="badge">Refleks</span>
+        <div class="card-top">
+          <span class="badge">Refleks</span>
+          <span class="best-tag" id="best-card-tap">Best: 0</span>
+        </div>
         <div class="title">Tap Target</div>
         <div class="desc">Sentuh lingkaran sebelum menghilang.</div>
       </button>
       <button class="card" onclick="openGame('dodger')">
-        <span class="badge">Arcade</span>
+        <div class="card-top">
+          <span class="badge">Arcade</span>
+          <span class="best-tag" id="best-card-dodger">Best: 0</span>
+        </div>
         <div class="title">Dodge Block</div>
         <div class="desc">Geser atau ketuk kiri-kanan hindari blok.</div>
       </button>
@@ -71,7 +87,10 @@
       </div>
       <canvas id="gameCanvas" width="420" height="280"></canvas>
       <div class="hud">
-        <span>Skor: <strong id="score">0</strong></span>
+        <div class="scores">
+          <span>Skor: <strong id="score">0</strong></span>
+          <span class="best-text">Best: <strong id="bestScore">0</strong></span>
+        </div>
         <span id="hint">Ketuk target!</span>
       </div>
     </div>
@@ -83,6 +102,37 @@
     let activeGame = null;
     let rafId = null;
     let score = 0;
+
+    const STORAGE_PREFIX = 'arcade_mini_best_';
+
+    function getBestScore(gameKey) {
+      const saved = localStorage.getItem(STORAGE_PREFIX + gameKey);
+      const parsed = parseInt(saved, 10);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function setBestScore(gameKey, val) {
+      localStorage.setItem(STORAGE_PREFIX + gameKey, String(val));
+    }
+
+    function refreshBestUI() {
+      ['runner', 'tap', 'dodger'].forEach((key) => {
+        const el = document.getElementById('best-card-' + key);
+        if (el) el.textContent = 'Best: ' + getBestScore(key);
+      });
+      if (activeGame) {
+        document.getElementById('bestScore').textContent = getBestScore(activeGame);
+      }
+    }
+
+    function addScore(points) {
+      score += points;
+      document.getElementById('score').textContent = score;
+      if (activeGame && score > getBestScore(activeGame)) {
+        setBestScore(activeGame, score);
+        refreshBestUI();
+      }
+    }
 
     // State Tap Target
     let target = { x: 210, y: 140, r: 26, life: 90 };
@@ -114,6 +164,7 @@
       activeGame = type;
       document.getElementById('catalog').style.display = 'none';
       document.getElementById('stage').style.display = 'block';
+      refreshBestUI();
       restartCurrent();
     }
 
@@ -122,12 +173,14 @@
       if (rafId) cancelAnimationFrame(rafId);
       document.getElementById('stage').style.display = 'none';
       document.getElementById('catalog').style.display = 'grid';
+      refreshBestUI();
     }
 
     function restartCurrent() {
       if (rafId) cancelAnimationFrame(rafId);
       score = 0;
       document.getElementById('score').textContent = score;
+      refreshBestUI();
 
       if (activeGame === 'tap') {
         document.getElementById('gameTitle').textContent = 'Tap Target';
@@ -189,8 +242,7 @@
         const pos = getCanvasPos(e);
         const dist = Math.hypot(pos.x - target.x, pos.y - target.y);
         if (dist <= target.r + 8) {
-          score += 10;
-          document.getElementById('score').textContent = score;
+          addScore(10);
           spawnTarget();
         }
       } else if (activeGame === 'dodger') {
@@ -213,7 +265,6 @@
     });
 
     function drawCharacterBot(x, y, w, h, runCycle, onGround, crashed) {
-      // Antena kecil di atas kepala
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -226,20 +277,17 @@
       ctx.fillStyle = crashed ? '#f87171' : '#2dd4bf';
       ctx.fill();
 
-      // Badan/kepala karakter
       const bodyH = h - 9;
       ctx.fillStyle = crashed ? '#ef4444' : '#38bdf8';
       ctx.beginPath();
       ctx.roundRect(x, y, w, bodyH, 8);
       ctx.fill();
 
-      // Visor / wajah
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.roundRect(x + 5, y + 6, w - 10, 14, 5);
       ctx.fill();
 
-      // Mata karakter
       ctx.fillStyle = crashed ? '#fecaca' : '#f8fafc';
       if (crashed) {
         ctx.font = 'bold 11px sans-serif';
@@ -251,19 +299,16 @@
         ctx.fill();
       }
 
-      // Kaki karakter (animasi langkah saat di tanah)
       const legSwing = onGround ? Math.sin(runCycle) * 5 : 4;
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 3.5;
       ctx.lineCap = 'round';
 
-      // Kaki kiri
       ctx.beginPath();
       ctx.moveTo(x + 11, y + bodyH);
       ctx.lineTo(x + 11 + legSwing, y + h);
       ctx.stroke();
 
-      // Kaki kanan
       ctx.beginPath();
       ctx.moveTo(x + 23, y + bodyH);
       ctx.lineTo(x + 23 - legSwing, y + h);
@@ -276,7 +321,6 @@
       const speed = 4.2 + Math.min(4.5, score / 120);
       groundOffset = (groundOffset + speed) % 24;
 
-      // Garis tanah
       ctx.strokeStyle = '#475569';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -284,7 +328,6 @@
       ctx.lineTo(canvas.width, groundY);
       ctx.stroke();
 
-      // Motif tekstur tanah bergerak
       ctx.fillStyle = '#334155';
       for (let gx = -groundOffset; gx < canvas.width; gx += 24) {
         ctx.fillRect(gx, groundY + 7, 12, 3);
@@ -321,7 +364,6 @@
           const ob = runnerObstacles[i];
           ob.x -= speed;
 
-          // Deteksi tabrakan dengan toleransi sedikit agar terasa adil di HP
           const hit =
             bot.x + 5 < ob.x + ob.w - 2 &&
             bot.x + bot.w - 5 > ob.x + 2 &&
@@ -335,8 +377,7 @@
 
           if (!ob.passed && ob.x + ob.w < bot.x) {
             ob.passed = true;
-            score += 10;
-            document.getElementById('score').textContent = score;
+            addScore(10);
           }
 
           if (ob.x + ob.w < -20) {
@@ -345,7 +386,6 @@
         }
       }
 
-      // Gambar rintangan
       for (const ob of runnerObstacles) {
         ctx.fillStyle = '#fb7185';
         ctx.beginPath();
@@ -353,7 +393,6 @@
         ctx.fill();
       }
 
-      // Gambar karakter Runny Bot
       drawCharacterBot(bot.x, bot.y, bot.w, bot.h, bot.runCycle, bot.onGround, bot.crashed);
 
       rafId = requestAnimationFrame(loopRunner);
@@ -407,13 +446,14 @@
 
         if (ob.y > canvas.height) {
           obstacles.splice(i, 1);
-          score += 5;
-          document.getElementById('score').textContent = score;
+          addScore(5);
         }
       }
 
       rafId = requestAnimationFrame(loopDodger);
     }
+
+    refreshBestUI();
   </script>
 </body>
 </html>
