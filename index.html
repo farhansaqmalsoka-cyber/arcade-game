@@ -16,14 +16,16 @@
       padding: 14px; text-align: left; color: inherit; cursor: pointer;
     }
     .card:active { transform: scale(0.98); }
+    .card-full { grid-column: 1 / -1; }
     .badge { font-size: 0.72rem; background: #2563eb; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+    .badge-char { background: #0d9488; }
     .title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
     .desc { font-size: 0.8rem; color: #cbd5e1; }
     .stage {
       background: #1e293b; border: 1px solid #334155; border-radius: 14px;
       padding: 14px; display: none;
     }
-    .stage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .btn {
       background: #334155; color: #fff; border: none; border-radius: 8px;
       padding: 8px 12px; font-size: 0.85rem; cursor: pointer;
@@ -33,7 +35,7 @@
       width: 100%; height: 280px; background: #020617;
       border-radius: 10px; display: block; touch-action: none;
     }
-    .hud { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9rem; color: #e2e8f0; }
+    .hud { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.88rem; color: #e2e8f0; gap: 8px; }
   </style>
 </head>
 <body>
@@ -42,6 +44,11 @@
     <p class="sub">Kumpulan game ringan langsung main di browser HP.</p>
 
     <div id="catalog" class="grid">
+      <button class="card card-full" onclick="openGame('runner')">
+        <span class="badge badge-char">Karakter Runner</span>
+        <div class="title">Runny Bot</div>
+        <div class="desc">Bantu karakter Runny melompati rintangan sambil berlari kencang.</div>
+      </button>
       <button class="card" onclick="openGame('tap')">
         <span class="badge">Refleks</span>
         <div class="title">Tap Target</div>
@@ -85,6 +92,24 @@
     let obstacles = [];
     let spawnTimer = 0;
 
+    // State Runny Bot (Karakter Runner)
+    const groundY = 232;
+    let bot = {
+      x: 68,
+      y: groundY - 40,
+      w: 34,
+      h: 40,
+      vy: 0,
+      gravity: 0.68,
+      jumpForce: -12.2,
+      onGround: true,
+      runCycle: 0,
+      crashed: false
+    };
+    let runnerObstacles = [];
+    let runnerSpawnCooldown = 55;
+    let groundOffset = 0;
+
     function openGame(type) {
       activeGame = type;
       document.getElementById('catalog').style.display = 'none';
@@ -103,18 +128,31 @@
       if (rafId) cancelAnimationFrame(rafId);
       score = 0;
       document.getElementById('score').textContent = score;
+
       if (activeGame === 'tap') {
         document.getElementById('gameTitle').textContent = 'Tap Target';
         document.getElementById('hint').textContent = 'Sentuh target sebelum waktu habis';
         spawnTarget();
         loopTap();
-      } else {
+      } else if (activeGame === 'dodger') {
         document.getElementById('gameTitle').textContent = 'Dodge Block';
         document.getElementById('hint').textContent = 'Sentuh sisi kiri / kanan layar';
         player.x = (canvas.width - player.w) / 2;
         obstacles = [];
         spawnTimer = 0;
         loopDodger();
+      } else if (activeGame === 'runner') {
+        document.getElementById('gameTitle').textContent = 'Runny Bot';
+        document.getElementById('hint').textContent = 'Tap layar untuk melompat';
+        bot.y = groundY - bot.h;
+        bot.vy = 0;
+        bot.onGround = true;
+        bot.runCycle = 0;
+        bot.crashed = false;
+        runnerObstacles = [];
+        runnerSpawnCooldown = 45;
+        groundOffset = 0;
+        loopRunner();
       }
     }
 
@@ -135,9 +173,20 @@
       };
     }
 
+    function triggerRunnerJump() {
+      if (bot.crashed) {
+        restartCurrent();
+        return;
+      }
+      if (bot.onGround) {
+        bot.vy = bot.jumpForce;
+        bot.onGround = false;
+      }
+    }
+
     canvas.addEventListener('pointerdown', (e) => {
-      const pos = getCanvasPos(e);
       if (activeGame === 'tap') {
+        const pos = getCanvasPos(e);
         const dist = Math.hypot(pos.x - target.x, pos.y - target.y);
         if (dist <= target.r + 8) {
           score += 10;
@@ -145,13 +194,170 @@
           spawnTarget();
         }
       } else if (activeGame === 'dodger') {
+        const pos = getCanvasPos(e);
         if (pos.x < canvas.width / 2) {
           player.x = Math.max(8, player.x - 42);
         } else {
           player.x = Math.min(canvas.width - player.w - 8, player.x + 42);
         }
+      } else if (activeGame === 'runner') {
+        triggerRunnerJump();
       }
     });
+
+    window.addEventListener('keydown', (e) => {
+      if (activeGame === 'runner' && (e.code === 'Space' || e.code === 'ArrowUp')) {
+        e.preventDefault();
+        triggerRunnerJump();
+      }
+    });
+
+    function drawCharacterBot(x, y, w, h, runCycle, onGround, crashed) {
+      // Antena kecil di atas kepala
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.55, y);
+      ctx.lineTo(x + w * 0.55, y - 9);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x + w * 0.55, y - 11, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = crashed ? '#f87171' : '#2dd4bf';
+      ctx.fill();
+
+      // Badan/kepala karakter
+      const bodyH = h - 9;
+      ctx.fillStyle = crashed ? '#ef4444' : '#38bdf8';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, bodyH, 8);
+      ctx.fill();
+
+      // Visor / wajah
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(x + 5, y + 6, w - 10, 14, 5);
+      ctx.fill();
+
+      // Mata karakter
+      ctx.fillStyle = crashed ? '#fecaca' : '#f8fafc';
+      if (crashed) {
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('X  X', x + 7, y + 17);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x + 12, y + 13, 2.6, 0, Math.PI * 2);
+        ctx.arc(x + 22, y + 13, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Kaki karakter (animasi langkah saat di tanah)
+      const legSwing = onGround ? Math.sin(runCycle) * 5 : 4;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+
+      // Kaki kiri
+      ctx.beginPath();
+      ctx.moveTo(x + 11, y + bodyH);
+      ctx.lineTo(x + 11 + legSwing, y + h);
+      ctx.stroke();
+
+      // Kaki kanan
+      ctx.beginPath();
+      ctx.moveTo(x + 23, y + bodyH);
+      ctx.lineTo(x + 23 - legSwing, y + h);
+      ctx.stroke();
+    }
+
+    function loopRunner() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const speed = 4.2 + Math.min(4.5, score / 120);
+      groundOffset = (groundOffset + speed) % 24;
+
+      // Garis tanah
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(canvas.width, groundY);
+      ctx.stroke();
+
+      // Motif tekstur tanah bergerak
+      ctx.fillStyle = '#334155';
+      for (let gx = -groundOffset; gx < canvas.width; gx += 24) {
+        ctx.fillRect(gx, groundY + 7, 12, 3);
+      }
+
+      if (!bot.crashed) {
+        if (!bot.onGround) {
+          bot.y += bot.vy;
+          bot.vy += bot.gravity;
+          if (bot.y >= groundY - bot.h) {
+            bot.y = groundY - bot.h;
+            bot.vy = 0;
+            bot.onGround = true;
+          }
+        } else {
+          bot.runCycle += 0.28;
+        }
+
+        runnerSpawnCooldown--;
+        if (runnerSpawnCooldown <= 0) {
+          const obsH = Math.random() > 0.55 ? 34 : 22;
+          const obsW = obsH > 25 ? 18 : 24;
+          runnerObstacles.push({
+            x: canvas.width + 10,
+            y: groundY - obsH,
+            w: obsW,
+            h: obsH,
+            passed: false
+          });
+          runnerSpawnCooldown = Math.floor(56 + Math.random() * 42);
+        }
+
+        for (let i = runnerObstacles.length - 1; i >= 0; i--) {
+          const ob = runnerObstacles[i];
+          ob.x -= speed;
+
+          // Deteksi tabrakan dengan toleransi sedikit agar terasa adil di HP
+          const hit =
+            bot.x + 5 < ob.x + ob.w - 2 &&
+            bot.x + bot.w - 5 > ob.x + 2 &&
+            bot.y + 4 < ob.y + ob.h &&
+            bot.y + bot.h - 2 > ob.y;
+
+          if (hit) {
+            bot.crashed = true;
+            document.getElementById('hint').textContent = 'Nabrak! Tap atau klik Mulai Ulang';
+          }
+
+          if (!ob.passed && ob.x + ob.w < bot.x) {
+            ob.passed = true;
+            score += 10;
+            document.getElementById('score').textContent = score;
+          }
+
+          if (ob.x + ob.w < -20) {
+            runnerObstacles.splice(i, 1);
+          }
+        }
+      }
+
+      // Gambar rintangan
+      for (const ob of runnerObstacles) {
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 4);
+        ctx.fill();
+      }
+
+      // Gambar karakter Runny Bot
+      drawCharacterBot(bot.x, bot.y, bot.w, bot.h, bot.runCycle, bot.onGround, bot.crashed);
+
+      rafId = requestAnimationFrame(loopRunner);
+    }
 
     function loopTap() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -179,11 +385,9 @@
         });
       }
 
-      // Pemain
       ctx.fillStyle = '#4ade80';
       ctx.fillRect(player.x, player.y, player.w, player.h);
 
-      // Rintangan
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const ob = obstacles[i];
         ob.y += ob.speed;
