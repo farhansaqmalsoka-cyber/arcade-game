@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arcade Mini - 25 Game Ringan HP</title>
+  <title>Arcade Mini - Game Ringan & Kartu Remi HP</title>
   <style>
     :root {
       --bg-deep: #070b14;
@@ -15,6 +15,7 @@
       --accent-2: #2dd4bf;
       --gold: #fbbf24;
       --wa: #22c55e;
+      --red-card: #f43f5e;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -114,7 +115,7 @@
       font-weight: 600;
     }
 
-    /* Katalog 25 Game */
+    /* Katalog Game */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -152,9 +153,12 @@
       background: rgba(56, 189, 248, 0.18);
       color: #7dd3fc;
     }
+    .badge-remi {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+    }
     .best-tag { font-size: 0.72rem; color: var(--gold); font-weight: 700; }
 
-    /* Gambar Pratinjau per Game */
     .thumb-wrap {
       width: 100%;
       height: 64px;
@@ -172,7 +176,7 @@
     .title { font-weight: 700; font-size: 0.93rem; line-height: 1.2; margin-bottom: 2px; }
     .desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.32; }
 
-    /* Stage Permainan */
+    /* Stage Permainan Canvas */
     .stage {
       background: var(--bg-card);
       backdrop-filter: blur(10px);
@@ -212,6 +216,64 @@
       border-radius: 12px;
       display: block;
       touch-action: none;
+    }
+
+    /* Stage Khusus Kartu Remi */
+    .remi-board {
+      background: radial-gradient(circle at top, #0f2922, #061210);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 12px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .playing-card {
+      width: 108px;
+      height: 150px;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .playing-card.red { color: #dc2626; }
+    .card-corner { font-weight: 800; font-size: 1rem; line-height: 1; }
+    .card-corner.bottom { transform: rotate(180deg); align-self: flex-end; }
+    .card-center { text-align: center; font-size: 2.3rem; line-height: 1; }
+
+    .remi-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .btn-high {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-low {
+      background: #f97316;
+      color: #1c0a00;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .hud {
@@ -260,8 +322,8 @@
   <div class="container">
     <div class="header">
       <div>
-        <h1>Arcade Mini · 25 Karakter</h1>
-        <p class="sub">Pratinjau visual tiap game, wajah ekspresif, suara & share WA.</p>
+        <h1>Arcade Mini · Game & Remi</h1>
+        <p class="sub">25 game karakter + game kartu remi ringan di HP, skor tersimpan & share WA.</p>
       </div>
       <button id="soundToggle" class="sound-btn" onclick="toggleSound()">Suara: ON</button>
     </div>
@@ -274,7 +336,8 @@
 
     <div class="toolbar">
       <div class="pill-group">
-        <button class="pill active" id="filter-all" onclick="setFilter('all')">Semua (25)</button>
+        <button class="pill active" id="filter-all" onclick="setFilter('all')">Semua (26)</button>
+        <button class="pill" id="filter-remi" onclick="setFilter('remi')">Kartu Remi</button>
         <button class="pill" id="filter-runner" onclick="setFilter('runner')">Runner</button>
         <button class="pill" id="filter-lane" onclick="setFilter('lane')">Jalur & Hop</button>
         <button class="pill" id="filter-tap" onclick="setFilter('tap')">Refleks & Zigzag</button>
@@ -294,7 +357,24 @@
         </div>
       </div>
 
+      <!-- Arena Game Canvas -->
       <canvas id="gameCanvas" width="440" height="290"></canvas>
+
+      <!-- Arena Khusus Kartu Remi -->
+      <div id="remiBoard" class="remi-board" style="display:none;">
+        <div id="currentCard" class="playing-card">
+          <div>
+            <div class="card-corner" id="cardTopRank">A</div>
+            <div class="card-corner" id="cardTopSuit">♠</div>
+          </div>
+          <div class="card-center" id="cardCenterSuit">♠</div>
+          <div class="card-corner bottom" id="cardBottomRank">A</div>
+        </div>
+        <div class="remi-actions">
+          <button class="btn-high" onclick="guessRemi('high')">LEBIH TINGGI ▲</button>
+          <button class="btn-low" onclick="guessRemi('low')">LEBIH RENDAH ▼</button>
+        </div>
+      </div>
 
       <div class="hud">
         <div class="scores">
@@ -319,7 +399,7 @@
       </div>
       <div id="info-about-content">
         <h2>Tentang Arcade Mini</h2>
-        <p>Arcade Mini menyajikan 25 karakter dengan 6 gaya permainan ringan langsung di browser HP tanpa instalasi berat. Skor tertinggi tersimpan otomatis di perangkat Anda.</p>
+        <p>Arcade Mini menyajikan game kartu remi ringan serta 25 karakter dengan 6 gaya permainan langsung di browser HP tanpa instalasi berat. Skor tertinggi tersimpan otomatis di perangkat Anda.</p>
         <p>Gunakan tombol <strong>Share WA</strong> untuk menantang teman atau membagikan tautan permainan.</p>
       </div>
       <div id="info-privacy-content" style="display:none;">
@@ -332,6 +412,7 @@
 
   <script>
     const GAMES = [
+      { id: 'remi-highlow', name: 'Remi High-Low', char: '♠', color: '#fbbf24', mode: 'remi', label: 'Kartu Remi', desc: 'Tebak kartu berikutnya lebih tinggi atau rendah.' },
       { id: 'runny-bot', name: 'Runny Bot', char: 'R', color: '#38bdf8', mode: 'runner', label: 'Runner', desc: 'Lompati rintangan sambil berlari.' },
       { id: 'papi-jump', name: 'Papi Jump', char: 'P', color: '#2dd4bf', mode: 'hop', label: 'Hop', desc: 'Ketuk kiri/kanan agar Papi naik.' },
       { id: 'boba-dash', name: 'Boba Dash', char: 'B', color: '#fbbf24', mode: 'lane', label: 'Jalur', desc: 'Pindah 3 jalur hindari blok.' },
@@ -426,25 +507,49 @@
 
     function setFilter(mode) {
       currentFilter = mode;
-      ['all', 'runner', 'lane', 'tap'].forEach(m => {
+      ['all', 'remi', 'runner', 'lane', 'tap'].forEach(m => {
         document.getElementById('filter-' + m).classList.toggle('active', m === mode);
       });
       renderCatalog();
     }
 
-    // Gambar ilustrasi mini untuk tiap kartu game
     function drawGameThumb(tCanvas, game) {
       const tctx = tCanvas.getContext('2d');
       const w = tCanvas.width;
       const h = tCanvas.height;
       tctx.clearRect(0, 0, w, h);
 
-      // Latar gradien halus
       const grad = tctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, '#091224');
       grad.addColorStop(1, '#0f1e3a');
       tctx.fillStyle = grad;
       tctx.fillRect(0, 0, w, h);
+
+      if (game.mode === 'remi') {
+        // Kartu remi mini di pratinjau
+        tctx.fillStyle = '#f8fafc';
+        tctx.beginPath();
+        tctx.roundRect(42, 10, 32, 44, 5);
+        tctx.fill();
+
+        tctx.fillStyle = '#dc2626';
+        tctx.font = 'bold 11px sans-serif';
+        tctx.fillText('A♥', 46, 23);
+        tctx.font = '14px sans-serif';
+        tctx.fillText('♥', 52, 41);
+
+        tctx.fillStyle = '#f8fafc';
+        tctx.beginPath();
+        tctx.roundRect(84, 10, 32, 44, 5);
+        tctx.fill();
+
+        tctx.fillStyle = '#0f172a';
+        tctx.font = 'bold 11px sans-serif';
+        tctx.fillText('K♠', 88, 23);
+        tctx.font = '14px sans-serif';
+        tctx.fillText('♠', 94, 41);
+        return;
+      }
 
       if (game.mode === 'runner') {
         tctx.strokeStyle = '#334155';
@@ -453,13 +558,11 @@
         tctx.lineTo(w, 50);
         tctx.stroke();
 
-        // Karakter melompat
         tctx.fillStyle = game.color;
         tctx.beginPath();
         tctx.roundRect(28, 20, 20, 20, 5);
         tctx.fill();
 
-        // Rintangan
         tctx.fillStyle = '#fb7185';
         tctx.beginPath();
         tctx.roundRect(104, 34, 12, 16, 3);
@@ -515,7 +618,6 @@
         tctx.arc(80, 32, 12, 0, Math.PI * 2);
         tctx.fill();
       } else {
-        // Zigzag
         tctx.strokeStyle = game.color;
         tctx.lineWidth = 2.5;
         tctx.beginPath();
@@ -531,7 +633,6 @@
         tctx.fill();
       }
 
-      // Mata mini karakter pada pratinjau
       tctx.fillStyle = '#07101f';
       tctx.fillRect(32, 25, 12, 6);
       tctx.fillStyle = '#f8fafc';
@@ -542,14 +643,15 @@
     function renderCatalog() {
       const grid = document.getElementById('catalog');
       let list = GAMES;
-      if (currentFilter === 'runner') list = GAMES.filter(g => g.mode === 'runner');
+      if (currentFilter === 'remi') list = GAMES.filter(g => g.mode === 'remi');
+      else if (currentFilter === 'runner') list = GAMES.filter(g => g.mode === 'runner');
       else if (currentFilter === 'lane') list = GAMES.filter(g => g.mode === 'lane' || g.mode === 'hop');
       else if (currentFilter === 'tap') list = GAMES.filter(g => g.mode === 'tap' || g.mode === 'zigzag' || g.mode === 'catch');
 
       grid.innerHTML = list.map(g => `
         <button class="card" onclick="openGame('${g.id}')">
           <div class="card-top">
-            <span class="badge">${g.label}</span>
+            <span class="badge ${g.mode === 'remi' ? 'badge-remi' : ''}">${g.label}</span>
             <span class="best-tag">Best: ${getBestScore(g.id)}</span>
           </div>
           <div class="thumb-wrap">
@@ -571,7 +673,7 @@
     function shareHubToWA() {
       const topGame = [...GAMES].sort((a, b) => getBestScore(b.id) - getBestScore(a.id))[0];
       const topBest = getBestScore(topGame.id);
-      const text = `Main 25 game karakter ringan di HP! Rekor terbesarku di ${topGame.name}: ${topBest}. Coba main di sini: ${window.location.href}`;
+      const text = `Main game ringan & kartu remi di HP! Rekor terbesarku di ${topGame.name}: ${topBest}. Coba main di sini: ${window.location.href}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     }
 
@@ -582,6 +684,79 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     }
 
+    // Logika Game Kartu Remi (High-Low)
+    const SUITS = [
+      { sym: '♠', red: false },
+      { sym: '♣', red: false },
+      { sym: '♥', red: true },
+      { sym: '♦', red: true }
+    ];
+    const RANKS = [
+      { label: 'A', val: 1 },
+      { label: '2', val: 2 },
+      { label: '3', val: 3 },
+      { label: '4', val: 4 },
+      { label: '5', val: 5 },
+      { label: '6', val: 6 },
+      { label: '7', val: 7 },
+      { label: '8', val: 8 },
+      { label: '9', val: 9 },
+      { label: '10', val: 10 },
+      { label: 'J', val: 11 },
+      { label: 'Q', val: 12 },
+      { label: 'K', val: 13 }
+    ];
+
+    let remiCard = null;
+    let remiOver = false;
+
+    function drawRandomCard() {
+      const s = SUITS[Math.floor(Math.random() * SUITS.length)];
+      const r = RANKS[Math.floor(Math.random() * RANKS.length)];
+      return { rank: r.label, val: r.val, suit: s.sym, red: s.red };
+    }
+
+    function renderRemiCard() {
+      if (!remiCard) return;
+      const el = document.getElementById('currentCard');
+      el.classList.toggle('red', remiCard.red);
+      document.getElementById('cardTopRank').textContent = remiCard.rank;
+      document.getElementById('cardTopSuit').textContent = remiCard.suit;
+      document.getElementById('cardCenterSuit').textContent = remiCard.suit;
+      document.getElementById('cardBottomRank').textContent = `${remiCard.rank} ${remiCard.suit}`;
+    }
+
+    function guessRemi(direction) {
+      if (remiOver) {
+        restartCurrent();
+        return;
+      }
+      const nextCard = drawRandomCard();
+      const prevVal = remiCard.val;
+      remiCard = nextCard;
+      renderRemiCard();
+
+      if (nextCard.val === prevVal) {
+        playTone(440, 0.06, 'triangle', 0.05);
+        document.getElementById('hint').textContent = 'Seri! Tebak kartu berikutnya';
+        return;
+      }
+
+      const isCorrect =
+        (direction === 'high' && nextCard.val > prevVal) ||
+        (direction === 'low' && nextCard.val < prevVal);
+
+      if (isCorrect) {
+        addScore(10);
+        document.getElementById('hint').textContent = `Tepat! Kartu ${nextCard.rank}${nextCard.suit}`;
+      } else {
+        remiOver = true;
+        playTone(180, 0.18, 'sawtooth', 0.08);
+        document.getElementById('hint').textContent = 'Salah tebak! Klik Mulai Ulang untuk main lagi';
+      }
+    }
+
+    // Canvas & Animasi Wajah Karakter
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -712,6 +887,18 @@
       document.getElementById('bestScore').textContent = getBestScore(activeGame.id);
 
       const mode = activeGame.mode;
+      const isRemi = mode === 'remi';
+      canvas.style.display = isRemi ? 'none' : 'block';
+      document.getElementById('remiBoard').style.display = isRemi ? 'flex' : 'none';
+
+      if (isRemi) {
+        remiCard = drawRandomCard();
+        remiOver = false;
+        renderRemiCard();
+        document.getElementById('hint').textContent = 'A = terendah (1), K = tertinggi (13)';
+        return;
+      }
+
       if (mode === 'runner') {
         document.getElementById('hint').textContent = 'Tap layar untuk melompat';
         bot = { x: 70, y: groundY - 38, w: 34, h: 38, vy: 0, gravity: 0.68, jump: -12.2, onGround: true, step: 0, dead: false };
