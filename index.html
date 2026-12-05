@@ -126,7 +126,7 @@
       backdrop-filter: blur(8px);
       border: 1px solid var(--border-soft);
       border-radius: 14px;
-      padding: 12px;
+      padding: 11px;
       text-align: left;
       color: inherit;
       cursor: pointer;
@@ -134,7 +134,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
     }
     .card:hover { border-color: rgba(56, 189, 248, 0.55); }
     .card:active { transform: scale(0.98); }
@@ -153,20 +153,24 @@
       color: #7dd3fc;
     }
     .best-tag { font-size: 0.72rem; color: var(--gold); font-weight: 700; }
-    .char-row { display: flex; align-items: center; gap: 8px; }
-    .avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.85rem;
-      color: #06101d;
-      flex-shrink: 0;
+
+    /* Gambar Pratinjau per Game */
+    .thumb-wrap {
+      width: 100%;
+      height: 64px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: #030712;
     }
-    .title { font-weight: 700; font-size: 0.93rem; line-height: 1.2; }
-    .desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
+    .thumb-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .title { font-weight: 700; font-size: 0.93rem; line-height: 1.2; margin-bottom: 2px; }
+    .desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.32; }
 
     /* Stage Permainan */
     .stage {
@@ -200,7 +204,7 @@
     .btn-primary { background: #38bdf8; color: #041322; font-weight: 700; }
     .btn-wa { background: var(--wa); color: #052e16; font-weight: 700; }
 
-    canvas {
+    canvas#gameCanvas {
       width: 100%;
       height: 290px;
       background: #030712;
@@ -257,7 +261,7 @@
     <div class="header">
       <div>
         <h1>Arcade Mini · 25 Karakter</h1>
-        <p class="sub">Wajah karakter ekspresif, suara opsional, skor tersimpan & share WA.</p>
+        <p class="sub">Pratinjau visual tiap game, wajah ekspresif, suara & share WA.</p>
       </div>
       <button id="soundToggle" class="sound-btn" onclick="toggleSound()">Suara: ON</button>
     </div>
@@ -428,6 +432,113 @@
       renderCatalog();
     }
 
+    // Gambar ilustrasi mini untuk tiap kartu game
+    function drawGameThumb(tCanvas, game) {
+      const tctx = tCanvas.getContext('2d');
+      const w = tCanvas.width;
+      const h = tCanvas.height;
+      tctx.clearRect(0, 0, w, h);
+
+      // Latar gradien halus
+      const grad = tctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#091224');
+      grad.addColorStop(1, '#0f1e3a');
+      tctx.fillStyle = grad;
+      tctx.fillRect(0, 0, w, h);
+
+      if (game.mode === 'runner') {
+        tctx.strokeStyle = '#334155';
+        tctx.beginPath();
+        tctx.moveTo(0, 50);
+        tctx.lineTo(w, 50);
+        tctx.stroke();
+
+        // Karakter melompat
+        tctx.fillStyle = game.color;
+        tctx.beginPath();
+        tctx.roundRect(28, 20, 20, 20, 5);
+        tctx.fill();
+
+        // Rintangan
+        tctx.fillStyle = '#fb7185';
+        tctx.beginPath();
+        tctx.roundRect(104, 34, 12, 16, 3);
+        tctx.fill();
+      } else if (game.mode === 'hop') {
+        tctx.fillStyle = '#38bdf8';
+        tctx.beginPath();
+        tctx.roundRect(22, 46, 44, 6, 3);
+        tctx.roundRect(88, 28, 44, 6, 3);
+        tctx.fill();
+
+        tctx.fillStyle = game.color;
+        tctx.beginPath();
+        tctx.roundRect(98, 8, 20, 18, 5);
+        tctx.fill();
+      } else if (game.mode === 'lane') {
+        tctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        tctx.beginPath();
+        tctx.moveTo(53, 0);
+        tctx.lineTo(53, h);
+        tctx.moveTo(106, 0);
+        tctx.lineTo(106, h);
+        tctx.stroke();
+
+        tctx.fillStyle = '#fb7185';
+        tctx.beginPath();
+        tctx.roundRect(67, 12, 26, 12, 3);
+        tctx.fill();
+
+        tctx.fillStyle = game.color;
+        tctx.beginPath();
+        tctx.roundRect(66, 38, 28, 18, 5);
+        tctx.fill();
+      } else if (game.mode === 'catch') {
+        tctx.fillStyle = '#fbbf24';
+        tctx.beginPath();
+        tctx.arc(54, 18, 6, 0, Math.PI * 2);
+        tctx.arc(102, 26, 6, 0, Math.PI * 2);
+        tctx.fill();
+
+        tctx.fillStyle = game.color;
+        tctx.beginPath();
+        tctx.roundRect(56, 38, 34, 16, 5);
+        tctx.fill();
+      } else if (game.mode === 'tap') {
+        tctx.strokeStyle = 'rgba(56,189,248,0.45)';
+        tctx.beginPath();
+        tctx.arc(80, 32, 18, 0, Math.PI * 2);
+        tctx.stroke();
+
+        tctx.fillStyle = game.color;
+        tctx.beginPath();
+        tctx.arc(80, 32, 12, 0, Math.PI * 2);
+        tctx.fill();
+      } else {
+        // Zigzag
+        tctx.strokeStyle = game.color;
+        tctx.lineWidth = 2.5;
+        tctx.beginPath();
+        tctx.moveTo(22, 44);
+        tctx.lineTo(62, 18);
+        tctx.lineTo(102, 42);
+        tctx.lineTo(136, 20);
+        tctx.stroke();
+
+        tctx.fillStyle = '#fb7185';
+        tctx.beginPath();
+        tctx.roundRect(76, 10, 10, 22, 3);
+        tctx.fill();
+      }
+
+      // Mata mini karakter pada pratinjau
+      tctx.fillStyle = '#07101f';
+      tctx.fillRect(32, 25, 12, 6);
+      tctx.fillStyle = '#f8fafc';
+      tctx.fillRect(34, 27, 3, 2);
+      tctx.fillRect(39, 27, 3, 2);
+    }
+
     function renderCatalog() {
       const grid = document.getElementById('catalog');
       let list = GAMES;
@@ -441,15 +552,20 @@
             <span class="badge">${g.label}</span>
             <span class="best-tag">Best: ${getBestScore(g.id)}</span>
           </div>
-          <div class="char-row">
-            <div class="avatar" style="background:${g.color}">${g.char}</div>
-            <div>
-              <div class="title">${g.name}</div>
-              <div class="desc">${g.desc}</div>
-            </div>
+          <div class="thumb-wrap">
+            <canvas class="thumb-canvas" id="thumb-${g.id}" width="160" height="64"></canvas>
+          </div>
+          <div>
+            <div class="title">${g.name}</div>
+            <div class="desc">${g.desc}</div>
           </div>
         </button>
       `).join('');
+
+      list.forEach(g => {
+        const c = document.getElementById('thumb-' + g.id);
+        if (c) drawGameThumb(c, g);
+      });
     }
 
     function shareHubToWA() {
@@ -466,7 +582,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     }
 
-    // Canvas & Animasi Wajah Karakter
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -475,13 +590,11 @@
       animClock += 0.04;
       const t = clock || animClock;
 
-      // Badan karakter
       ctx.fillStyle = dead ? '#ef4444' : color;
       ctx.beginPath();
       ctx.roundRect(x, y, size, size, Math.max(7, Math.round(size * 0.24)));
       ctx.fill();
 
-      // Visor gelap di wajah
       const pad = Math.max(4, Math.round(size * 0.14));
       const faceW = size - pad * 2;
       const faceH = Math.max(12, Math.round(size * 0.46));
@@ -510,7 +623,6 @@
         return;
       }
 
-      // Kedipan mata berkala
       const isBlinking = Math.sin(t * 1.35) > 0.965;
       ctx.fillStyle = '#f8fafc';
       ctx.strokeStyle = '#f8fafc';
@@ -524,7 +636,6 @@
         ctx.lineTo(rightEyeX + 3, eyeY);
         ctx.stroke();
       } else if (happy) {
-        // Mata senang melengkung ke atas
         ctx.beginPath();
         ctx.arc(leftEyeX, eyeY + 1, 3, Math.PI, 0);
         ctx.stroke();
