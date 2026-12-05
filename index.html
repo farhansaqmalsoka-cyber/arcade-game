@@ -3,168 +3,576 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MiniGame Hub - Game Ringan HP</title>
+  <title>Arcade Mini - 25 Game Ringan HP</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
-    .container { max-width: 480px; margin: 0 auto; }
-    h1 { font-size: 1.4rem; margin: 0 0 6px; }
-    p.sub { color: #94a3b8; font-size: 0.9rem; margin: 0 0 16px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    :root {
+      --bg-deep: #070b14;
+      --bg-card: rgba(20, 30, 52, 0.88);
+      --border-soft: rgba(148, 163, 184, 0.2);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #2dd4bf;
+      --gold: #fbbf24;
+      --wa: #22c55e;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-main);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(45, 212, 191, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.16), transparent 50%),
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      padding: 14px;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; }
+
+    /* Slot Monetisasi / Iklan */
+    .ad-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      margin: 12px 0;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+    .ad-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+    }
+    .ad-placeholder { font-size: 0.78rem; color: #94a3b8; }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.32rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .sub { color: var(--text-muted); font-size: 0.83rem; margin: 0; line-height: 1.35; }
+
+    .sound-btn {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sound-btn.muted { opacity: 0.72; border-color: rgba(248, 113, 113, 0.45); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    /* Katalog 25 Game */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
     .card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
-      padding: 14px; text-align: left; color: inherit; cursor: pointer;
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
     }
+    .card:hover { border-color: rgba(56, 189, 248, 0.55); }
     .card:active { transform: scale(0.98); }
-    .card-full { grid-column: 1 / -1; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .badge { font-size: 0.72rem; background: #2563eb; padding: 2px 8px; border-radius: 999px; display: inline-block; }
-    .badge-char { background: #0d9488; }
-    .best-tag { font-size: 0.74rem; color: #fbbf24; font-weight: 700; }
-    .title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-    .desc { font-size: 0.8rem; color: #cbd5e1; }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+    .best-tag { font-size: 0.72rem; color: var(--gold); font-weight: 700; }
+    .char-row { display: flex; align-items: center; gap: 8px; }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #06101d;
+      flex-shrink: 0;
+    }
+    .title { font-weight: 700; font-size: 0.93rem; line-height: 1.2; }
+    .desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
+
+    /* Stage Permainan */
     .stage {
-      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
-      padding: 14px; display: none;
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      display: none;
+      margin-bottom: 14px;
     }
-    .stage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn {
-      background: #334155; color: #fff; border: none; border-radius: 8px;
-      padding: 8px 12px; font-size: 0.85rem; cursor: pointer;
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .btn-primary { background: #22c55e; color: #052e16; font-weight: 700; }
+    .btn-primary { background: #38bdf8; color: #041322; font-weight: 700; }
+    .btn-wa { background: var(--wa); color: #052e16; font-weight: 700; }
+
     canvas {
-      width: 100%; height: 280px; background: #020617;
-      border-radius: 10px; display: block; touch-action: none;
+      width: 100%;
+      height: 290px;
+      background: #030712;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      display: block;
+      touch-action: none;
     }
+
     .hud {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 10px; font-size: 0.88rem; color: #e2e8f0; gap: 8px; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.86rem;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .scores { display: flex; gap: 12px; }
-    .best-text { color: #fbbf24; font-weight: 700; }
+    .best-text { color: var(--gold); font-weight: 700; }
+    .hint { color: #cbd5e1; font-size: 0.8rem; }
+
+    /* Info & Kebijakan Privasi */
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .info-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .info-tab {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .info-tab.active {
+      background: rgba(45, 212, 191, 0.16);
+      border-color: var(--accent-2);
+      color: #ccfbf1;
+    }
+    .info-card h2 { font-size: 1rem; margin: 0 0 6px; }
+    .info-card p { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 8px; line-height: 1.48; }
+    .info-card p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Arcade Mini</h1>
-    <p class="sub">Kumpulan game ringan langsung main di browser HP.</p>
-
-    <div id="catalog" class="grid">
-      <button class="card card-full" onclick="openGame('runner')">
-        <div class="card-top">
-          <span class="badge badge-char">Karakter Runner</span>
-          <span class="best-tag" id="best-card-runner">Best: 0</span>
-        </div>
-        <div class="title">Runny Bot</div>
-        <div class="desc">Bantu karakter Runny melompati rintangan sambil berlari kencang.</div>
-      </button>
-      <button class="card" onclick="openGame('tap')">
-        <div class="card-top">
-          <span class="badge">Refleks</span>
-          <span class="best-tag" id="best-card-tap">Best: 0</span>
-        </div>
-        <div class="title">Tap Target</div>
-        <div class="desc">Sentuh lingkaran sebelum menghilang.</div>
-      </button>
-      <button class="card" onclick="openGame('dodger')">
-        <div class="card-top">
-          <span class="badge">Arcade</span>
-          <span class="best-tag" id="best-card-dodger">Best: 0</span>
-        </div>
-        <div class="title">Dodge Block</div>
-        <div class="desc">Geser atau ketuk kiri-kanan hindari blok.</div>
-      </button>
+    <div class="header">
+      <div>
+        <h1>Arcade Mini · 25 Karakter</h1>
+        <p class="sub">Wajah karakter ekspresif, suara opsional, skor tersimpan & share WA.</p>
+      </div>
+      <button id="soundToggle" class="sound-btn" onclick="toggleSound()">Suara: ON</button>
     </div>
+
+    <!-- Slot Monetisasi Atas -->
+    <div class="ad-box" aria-label="Area Iklan Atas">
+      <span class="ad-label">Sponsored / Ad Slot Top</span>
+      <span class="ad-placeholder">Pasang kode banner iklan responsif di sini setelah disetujui</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="pill-group">
+        <button class="pill active" id="filter-all" onclick="setFilter('all')">Semua (25)</button>
+        <button class="pill" id="filter-runner" onclick="setFilter('runner')">Runner</button>
+        <button class="pill" id="filter-lane" onclick="setFilter('lane')">Jalur & Hop</button>
+        <button class="pill" id="filter-tap" onclick="setFilter('tap')">Refleks & Zigzag</button>
+      </div>
+      <button class="btn btn-wa" style="padding: 6px 10px; font-size: 0.78rem;" onclick="shareHubToWA()">Share Web ke WA</button>
+    </div>
+
+    <div id="catalog" class="grid"></div>
 
     <div id="stage" class="stage">
       <div class="stage-top">
         <strong id="gameTitle">Game</strong>
-        <div>
+        <div class="btn-row">
           <button class="btn btn-primary" onclick="restartCurrent()">Mulai Ulang</button>
+          <button class="btn btn-wa" onclick="shareScoreToWA()">Share WA</button>
           <button class="btn" onclick="closeGame()">Katalog</button>
         </div>
       </div>
-      <canvas id="gameCanvas" width="420" height="280"></canvas>
+
+      <canvas id="gameCanvas" width="440" height="290"></canvas>
+
       <div class="hud">
         <div class="scores">
           <span>Skor: <strong id="score">0</strong></span>
           <span class="best-text">Best: <strong id="bestScore">0</strong></span>
         </div>
-        <span id="hint">Ketuk target!</span>
+        <span id="hint" class="hint">Ketuk layar untuk bermain</span>
       </div>
     </div>
+
+    <!-- Slot Monetisasi Bawah -->
+    <div class="ad-box" aria-label="Area Iklan Bawah">
+      <span class="ad-label">Sponsored / Ad Slot Bottom</span>
+      <span class="ad-placeholder">Slot iklan bawah halaman (terpisah aman dari area kontrol)</span>
+    </div>
+
+    <!-- Tentang & Kebijakan Privasi -->
+    <section class="info-card">
+      <div class="info-tabs">
+        <button class="info-tab active" id="tab-about" onclick="switchInfoTab('about')">Tentang Portal</button>
+        <button class="info-tab" id="tab-privacy" onclick="switchInfoTab('privacy')">Kebijakan Privasi & Iklan</button>
+      </div>
+      <div id="info-about-content">
+        <h2>Tentang Arcade Mini</h2>
+        <p>Arcade Mini menyajikan 25 karakter dengan 6 gaya permainan ringan langsung di browser HP tanpa instalasi berat. Skor tertinggi tersimpan otomatis di perangkat Anda.</p>
+        <p>Gunakan tombol <strong>Share WA</strong> untuk menantang teman atau membagikan tautan permainan.</p>
+      </div>
+      <div id="info-privacy-content" style="display:none;">
+        <h2>Kebijakan Privasi & Iklan</h2>
+        <p><strong>Penyimpanan Lokal:</strong> Skor terbaik dan status suara disimpan secara lokal di browser (<code>localStorage</code>) dan tidak dikumpulkan secara pribadi oleh situs.</p>
+        <p><strong>Iklan & Cookie:</strong> Penyedia iklan pihak ketiga dapat menggunakan cookie atau teknologi serupa untuk menampilkan iklan yang relevan dan mengukur performa tayangan sesuai kebijakan masing-masing penyedia.</p>
+      </div>
+    </section>
   </div>
 
   <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+    const GAMES = [
+      { id: 'runny-bot', name: 'Runny Bot', char: 'R', color: '#38bdf8', mode: 'runner', label: 'Runner', desc: 'Lompati rintangan sambil berlari.' },
+      { id: 'papi-jump', name: 'Papi Jump', char: 'P', color: '#2dd4bf', mode: 'hop', label: 'Hop', desc: 'Ketuk kiri/kanan agar Papi naik.' },
+      { id: 'boba-dash', name: 'Boba Dash', char: 'B', color: '#fbbf24', mode: 'lane', label: 'Jalur', desc: 'Pindah 3 jalur hindari blok.' },
+      { id: 'pip-catch', name: 'Pip Catch', char: 'C', color: '#a78bfa', mode: 'catch', label: 'Tangkap', desc: 'Gerakkan Pip menangkap koin jatuh.' },
+      { id: 'mochi-hop', name: 'Mochi Hop', char: 'M', color: '#f472b6', mode: 'hop', label: 'Hop', desc: 'Mochi melompat naik menapak.' },
+      { id: 'kitty-slice', name: 'Kitty Slice', char: 'K', color: '#fb923c', mode: 'tap', label: 'Refleks', desc: 'Sentuh target cepat sebelum hilang.' },
+      { id: 'dino-pulse', name: 'Dino Pulse', char: 'D', color: '#4ade80', mode: 'runner', label: 'Runner', desc: 'Dino berlari melewati rintangan.' },
+      { id: 'slime-bounce', name: 'Slime Bounce', char: 'S', color: '#34d399', mode: 'zigzag', label: 'Zigzag', desc: 'Tap layar untuk balik arah Slime.' },
+      { id: 'robo-zigzag', name: 'Robo Zigzag', char: 'Z', color: '#60a5fa', mode: 'zigzag', label: 'Zigzag', desc: 'Belok diagonal di jalur sempit.' },
+      { id: 'pico-drift', name: 'Pico Drift', char: 'I', color: '#facc15', mode: 'lane', label: 'Jalur', desc: 'Kendalikan Pico menyalip blok.' },
+      { id: 'momo-pop', name: 'Momo Pop', char: 'O', color: '#c084fc', mode: 'tap', label: 'Refleks', desc: 'Ketuk target sebelum waktunya habis.' },
+      { id: 'nori-glide', name: 'Nori Glide', char: 'N', color: '#22d3ee', mode: 'runner', label: 'Runner', desc: 'Lompati rintangan makin kencang.' },
+      { id: 'coco-stack', name: 'Coco Stack', char: 'T', color: '#f87171', mode: 'zigzag', label: 'Zigzag', desc: 'Tap tepat waktu menjaga arah Coco.' },
+      { id: 'kiko-rush', name: 'Kiko Rush', char: 'E', color: '#a3e635', mode: 'runner', label: 'Runner', desc: 'Sprint cepat hindari rintangan.' },
+      { id: 'zuzu-flip', name: 'Zuzu Flip', char: 'F', color: '#e879f9', mode: 'zigzag', label: 'Zigzag', desc: 'Balik haluan Zuzu tiap ketukan.' },
+      { id: 'bimo-aim', name: 'Bimo Aim', char: 'A', color: '#38bdf8', mode: 'tap', label: 'Refleks', desc: 'Ketuk target akurat secepatnya.' },
+      { id: 'tama-dash', name: 'Tama Dash', char: 'H', color: '#fbbf24', mode: 'lane', label: 'Jalur', desc: 'Pindah lajur cepat saat blok datang.' },
+      { id: 'lilo-climb', name: 'Lilo Climb', char: 'L', color: '#2dd4bf', mode: 'hop', label: 'Hop', desc: 'Lompat terus naik ke atas.' },
+      { id: 'ruru-pong', name: 'Ruru Pong', char: 'U', color: '#818cf8', mode: 'zigzag', label: 'Zigzag', desc: 'Pantul diagonal hindari dinding.' },
+      { id: 'pepe-guard', name: 'Pepe Guard', char: 'G', color: '#4ade80', mode: 'catch', label: 'Tangkap', desc: 'Tangkap koin sebelum jatuh.' },
+      { id: 'milo-vault', name: 'Milo Vault', char: 'V', color: '#fb7185', mode: 'runner', label: 'Runner', desc: 'Lompati rintangan dengan ritme.' },
+      { id: 'nina-sprint', name: 'Nina Sprint', char: 'W', color: '#f472b6', mode: 'runner', label: 'Runner', desc: 'Lari cepat melewati blok.' },
+      { id: 'ono-drop', name: 'Ono Drop', char: 'X', color: '#60a5fa', mode: 'catch', label: 'Tangkap', desc: 'Gerakkan Ono menangkap koin.' },
+      { id: 'yoyo-orbit', name: 'Yoyo Orbit', char: 'Y', color: '#facc15', mode: 'tap', label: 'Refleks', desc: 'Ketuk target muncul secepatnya.' },
+      { id: 'tobi-trap', name: 'Tobi Trap', char: 'Q', color: '#c084fc', mode: 'zigzag', label: 'Zigzag', desc: 'Ubah arah Tobi hindari batas.' }
+    ];
+
+    function switchInfoTab(tab) {
+      document.getElementById('tab-about').classList.toggle('active', tab === 'about');
+      document.getElementById('tab-privacy').classList.toggle('active', tab === 'privacy');
+      document.getElementById('info-about-content').style.display = tab === 'about' ? 'block' : 'none';
+      document.getElementById('info-privacy-content').style.display = tab === 'privacy' ? 'block' : 'none';
+    }
+
+    // Efek Suara Opsional (Web Audio API)
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq = 520, duration = 0.08, type = 'sine', gainVal = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggle');
+      btn.textContent = soundEnabled ? 'Suara: ON' : 'Suara: OFF';
+      btn.classList.toggle('muted', !soundEnabled);
+      if (soundEnabled) playTone(660, 0.07, 'triangle', 0.07);
+    }
+
+    // Skor Tertinggi per Game
+    const STORAGE_PREFIX = 'arcade_mini_25_best_';
+    let currentFilter = 'all';
     let activeGame = null;
     let rafId = null;
     let score = 0;
+    let animClock = 0;
 
-    const STORAGE_PREFIX = 'arcade_mini_best_';
-
-    function getBestScore(gameKey) {
-      const saved = localStorage.getItem(STORAGE_PREFIX + gameKey);
-      const parsed = parseInt(saved, 10);
-      return Number.isNaN(parsed) ? 0 : parsed;
+    function getBestScore(id) {
+      const val = parseInt(localStorage.getItem(STORAGE_PREFIX + id) || '0', 10);
+      return Number.isNaN(val) ? 0 : val;
     }
 
-    function setBestScore(gameKey, val) {
-      localStorage.setItem(STORAGE_PREFIX + gameKey, String(val));
+    function setBestScore(id, val) {
+      localStorage.setItem(STORAGE_PREFIX + id, String(val));
     }
 
-    function refreshBestUI() {
-      ['runner', 'tap', 'dodger'].forEach((key) => {
-        const el = document.getElementById('best-card-' + key);
-        if (el) el.textContent = 'Best: ' + getBestScore(key);
-      });
-      if (activeGame) {
-        document.getElementById('bestScore').textContent = getBestScore(activeGame);
-      }
-    }
-
-    function addScore(points) {
-      score += points;
+    function addScore(pts) {
+      score += pts;
       document.getElementById('score').textContent = score;
-      if (activeGame && score > getBestScore(activeGame)) {
-        setBestScore(activeGame, score);
-        refreshBestUI();
+      playTone(740, 0.06, 'sine', 0.06);
+      if (activeGame && score > getBestScore(activeGame.id)) {
+        setBestScore(activeGame.id, score);
+        document.getElementById('bestScore').textContent = getBestScore(activeGame.id);
+        renderCatalog();
       }
     }
 
-    // State Tap Target
-    let target = { x: 210, y: 140, r: 26, life: 90 };
+    function setFilter(mode) {
+      currentFilter = mode;
+      ['all', 'runner', 'lane', 'tap'].forEach(m => {
+        document.getElementById('filter-' + m).classList.toggle('active', m === mode);
+      });
+      renderCatalog();
+    }
 
-    // State Dodge Block
-    let player = { x: 195, y: 235, w: 36, h: 20 };
-    let obstacles = [];
-    let spawnTimer = 0;
+    function renderCatalog() {
+      const grid = document.getElementById('catalog');
+      let list = GAMES;
+      if (currentFilter === 'runner') list = GAMES.filter(g => g.mode === 'runner');
+      else if (currentFilter === 'lane') list = GAMES.filter(g => g.mode === 'lane' || g.mode === 'hop');
+      else if (currentFilter === 'tap') list = GAMES.filter(g => g.mode === 'tap' || g.mode === 'zigzag' || g.mode === 'catch');
 
-    // State Runny Bot (Karakter Runner)
-    const groundY = 232;
-    let bot = {
-      x: 68,
-      y: groundY - 40,
-      w: 34,
-      h: 40,
-      vy: 0,
-      gravity: 0.68,
-      jumpForce: -12.2,
-      onGround: true,
-      runCycle: 0,
-      crashed: false
-    };
-    let runnerObstacles = [];
-    let runnerSpawnCooldown = 55;
-    let groundOffset = 0;
+      grid.innerHTML = list.map(g => `
+        <button class="card" onclick="openGame('${g.id}')">
+          <div class="card-top">
+            <span class="badge">${g.label}</span>
+            <span class="best-tag">Best: ${getBestScore(g.id)}</span>
+          </div>
+          <div class="char-row">
+            <div class="avatar" style="background:${g.color}">${g.char}</div>
+            <div>
+              <div class="title">${g.name}</div>
+              <div class="desc">${g.desc}</div>
+            </div>
+          </div>
+        </button>
+      `).join('');
+    }
 
-    function openGame(type) {
-      activeGame = type;
+    function shareHubToWA() {
+      const topGame = [...GAMES].sort((a, b) => getBestScore(b.id) - getBestScore(a.id))[0];
+      const topBest = getBestScore(topGame.id);
+      const text = `Main 25 game karakter ringan di HP! Rekor terbesarku di ${topGame.name}: ${topBest}. Coba main di sini: ${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
+    function shareScoreToWA() {
+      if (!activeGame) return shareHubToWA();
+      const best = getBestScore(activeGame.id);
+      const text = `Skorku di ${activeGame.name}: ${score} (Best: ${best})! Berani kalahkan? Main di sini: ${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
+    // Canvas & Animasi Wajah Karakter
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function drawCharacterFace(x, y, size, color, opts = {}) {
+      const { dead = false, lookX = 0, lookY = 0, happy = false, clock = 0 } = opts;
+      animClock += 0.04;
+      const t = clock || animClock;
+
+      // Badan karakter
+      ctx.fillStyle = dead ? '#ef4444' : color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, size, size, Math.max(7, Math.round(size * 0.24)));
+      ctx.fill();
+
+      // Visor gelap di wajah
+      const pad = Math.max(4, Math.round(size * 0.14));
+      const faceW = size - pad * 2;
+      const faceH = Math.max(12, Math.round(size * 0.46));
+      const faceY = y + Math.max(5, Math.round(size * 0.2));
+      ctx.fillStyle = '#07101f';
+      ctx.beginPath();
+      ctx.roundRect(x + pad, faceY, faceW, faceH, 5);
+      ctx.fill();
+
+      const eyeY = faceY + faceH * 0.52;
+      const leftEyeX = x + size * 0.34 + lookX;
+      const rightEyeX = x + size * 0.66 + lookX;
+      const eyeR = Math.max(2.1, size * 0.075);
+
+      if (dead) {
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 2;
+        [[leftEyeX, eyeY], [rightEyeX, eyeY]].forEach(([ex, ey]) => {
+          ctx.beginPath();
+          ctx.moveTo(ex - 3, ey - 3);
+          ctx.lineTo(ex + 3, ey + 3);
+          ctx.moveTo(ex + 3, ey - 3);
+          ctx.lineTo(ex - 3, ey + 3);
+          ctx.stroke();
+        });
+        return;
+      }
+
+      // Kedipan mata berkala
+      const isBlinking = Math.sin(t * 1.35) > 0.965;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+
+      if (isBlinking) {
+        ctx.beginPath();
+        ctx.moveTo(leftEyeX - 3, eyeY);
+        ctx.lineTo(leftEyeX + 3, eyeY);
+        ctx.moveTo(rightEyeX - 3, eyeY);
+        ctx.lineTo(rightEyeX + 3, eyeY);
+        ctx.stroke();
+      } else if (happy) {
+        // Mata senang melengkung ke atas
+        ctx.beginPath();
+        ctx.arc(leftEyeX, eyeY + 1, 3, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(rightEyeX, eyeY + 1, 3, Math.PI, 0);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(leftEyeX, eyeY + lookY, eyeR, 0, Math.PI * 2);
+        ctx.arc(rightEyeX, eyeY + lookY, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const groundY = 242;
+    let bot = { x: 70, y: groundY - 38, w: 34, h: 38, vy: 0, gravity: 0.68, jump: -12.2, onGround: true, step: 0, dead: false };
+    let runObs = [];
+    let runCooldown = 50;
+    let groundShift = 0;
+
+    let papi = { x: 220, y: 180, r: 17, vy: 0, dead: false, tiltX: 0 };
+    let plats = [];
+
+    let bobaLane = 1;
+    let bobaObs = [];
+    let bobaTimer = 0;
+    let bobaDead = false;
+    let bobaLook = 0;
+
+    let pip = { x: 220, y: 255, w: 46, h: 20, look: 0 };
+    let drops = [];
+    let dropTimer = 0;
+
+    let tapTarget = { x: 220, y: 145, r: 24, life: 95 };
+
+    let zz = { x: 75, y: 145, vx: 3.1, vy: -2.5, r: 17, dead: false };
+    let zzWalls = [];
+    let zzTimer = 0;
+
+    function openGame(id) {
+      const found = GAMES.find(g => g.id === id);
+      if (!found) return;
+      activeGame = found;
       document.getElementById('catalog').style.display = 'none';
       document.getElementById('stage').style.display = 'block';
-      refreshBestUI();
+      document.getElementById('gameTitle').textContent = `${found.name} (${found.char})`;
+      document.getElementById('bestScore').textContent = getBestScore(found.id);
+      playTone(587, 0.07, 'triangle', 0.07);
       restartCurrent();
     }
 
@@ -173,167 +581,140 @@
       if (rafId) cancelAnimationFrame(rafId);
       document.getElementById('stage').style.display = 'none';
       document.getElementById('catalog').style.display = 'grid';
-      refreshBestUI();
+      renderCatalog();
     }
 
-    function restartCurrent() {
-      if (rafId) cancelAnimationFrame(rafId);
-      score = 0;
-      document.getElementById('score').textContent = score;
-      refreshBestUI();
-
-      if (activeGame === 'tap') {
-        document.getElementById('gameTitle').textContent = 'Tap Target';
-        document.getElementById('hint').textContent = 'Sentuh target sebelum waktu habis';
-        spawnTarget();
-        loopTap();
-      } else if (activeGame === 'dodger') {
-        document.getElementById('gameTitle').textContent = 'Dodge Block';
-        document.getElementById('hint').textContent = 'Sentuh sisi kiri / kanan layar';
-        player.x = (canvas.width - player.w) / 2;
-        obstacles = [];
-        spawnTimer = 0;
-        loopDodger();
-      } else if (activeGame === 'runner') {
-        document.getElementById('gameTitle').textContent = 'Runny Bot';
-        document.getElementById('hint').textContent = 'Tap layar untuk melompat';
-        bot.y = groundY - bot.h;
-        bot.vy = 0;
-        bot.onGround = true;
-        bot.runCycle = 0;
-        bot.crashed = false;
-        runnerObstacles = [];
-        runnerSpawnCooldown = 45;
-        groundOffset = 0;
-        loopRunner();
-      }
-    }
-
-    function spawnTarget() {
-      target.r = 26;
-      target.x = 40 + Math.random() * (canvas.width - 80);
-      target.y = 40 + Math.random() * (canvas.height - 80);
-      target.life = 95;
-    }
-
-    function getCanvasPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * canvas.width,
-        y: ((clientY - rect.top) / rect.height) * canvas.height
+    function spawnTapTarget() {
+      tapTarget = {
+        x: 42 + Math.random() * (canvas.width - 84),
+        y: 42 + Math.random() * (canvas.height - 84),
+        r: Math.max(17, 25 - Math.min(7, Math.floor(score / 60))),
+        life: Math.max(55, 98 - Math.min(35, Math.floor(score / 25)))
       };
     }
 
-    function triggerRunnerJump() {
-      if (bot.crashed) {
-        restartCurrent();
-        return;
+    function restartCurrent() {
+      if (!activeGame) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      score = 0;
+      document.getElementById('score').textContent = score;
+      document.getElementById('bestScore').textContent = getBestScore(activeGame.id);
+
+      const mode = activeGame.mode;
+      if (mode === 'runner') {
+        document.getElementById('hint').textContent = 'Tap layar untuk melompat';
+        bot = { x: 70, y: groundY - 38, w: 34, h: 38, vy: 0, gravity: 0.68, jump: -12.2, onGround: true, step: 0, dead: false };
+        runObs = [];
+        runCooldown = 45;
+        groundShift = 0;
+        loopRunner();
+      } else if (mode === 'hop') {
+        document.getElementById('hint').textContent = 'Tap kiri / kanan agar naik terus';
+        papi = { x: canvas.width / 2, y: 170, r: 17, vy: -8, dead: false, tiltX: 0 };
+        plats = [
+          { x: 170, y: 230, w: 95 },
+          { x: 60, y: 170, w: 90 },
+          { x: 280, y: 115, w: 90 },
+          { x: 140, y: 60, w: 95 }
+        ];
+        loopHop();
+      } else if (mode === 'lane') {
+        document.getElementById('hint').textContent = 'Tap kiri / kanan pindah jalur';
+        bobaLane = 1;
+        bobaObs = [];
+        bobaTimer = 0;
+        bobaDead = false;
+        bobaLook = 0;
+        loopLane();
+      } else if (mode === 'catch') {
+        document.getElementById('hint').textContent = 'Tap kiri / kanan tangkap koin';
+        pip = { x: canvas.width / 2, y: 256, w: 48, h: 20, look: 0 };
+        drops = [];
+        dropTimer = 0;
+        loopCatch();
+      } else if (mode === 'tap') {
+        document.getElementById('hint').textContent = 'Sentuh target sebelum menghilang';
+        spawnTapTarget();
+        loopTap();
+      } else {
+        document.getElementById('hint').textContent = 'Tap layar untuk balik arah vertikal';
+        zz = { x: 75, y: 145, vx: 3.1, vy: -2.5, r: 17, dead: false };
+        zzWalls = [];
+        zzTimer = 0;
+        loopZigzag();
       }
-      if (bot.onGround) {
-        bot.vy = bot.jumpForce;
-        bot.onGround = false;
-      }
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const t = e.touches && e.touches[0] ? e.touches[0] : e;
+      return {
+        x: ((t.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((t.clientY - rect.top) / rect.height) * canvas.height
+      };
     }
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (activeGame === 'tap') {
-        const pos = getCanvasPos(e);
-        const dist = Math.hypot(pos.x - target.x, pos.y - target.y);
-        if (dist <= target.r + 8) {
+      if (!activeGame) return;
+      const mode = activeGame.mode;
+      const pos = getCanvasCoords(e);
+
+      if (mode === 'runner') {
+        if (bot.dead) return restartCurrent();
+        if (bot.onGround) {
+          bot.vy = bot.jump;
+          bot.onGround = false;
+          playTone(440, 0.08, 'square', 0.05);
+        }
+      } else if (mode === 'hop') {
+        if (papi.dead) return restartCurrent();
+        const dir = pos.x < canvas.width / 2 ? -1 : 1;
+        papi.x += dir * 36;
+        papi.tiltX = dir * 2.5;
+        papi.x = Math.max(20, Math.min(canvas.width - 20, papi.x));
+        playTone(480, 0.05, 'sine', 0.05);
+      } else if (mode === 'lane') {
+        if (bobaDead) return restartCurrent();
+        const prev = bobaLane;
+        bobaLane = pos.x < canvas.width / 2 ? Math.max(0, bobaLane - 1) : Math.min(2, bobaLane + 1);
+        bobaLook = (bobaLane - prev) * 3;
+        playTone(520, 0.05, 'triangle', 0.06);
+      } else if (mode === 'catch') {
+        const dir = pos.x < canvas.width / 2 ? -1 : 1;
+        pip.x += dir * 42;
+        pip.look = dir * 3;
+        pip.x = Math.max(pip.w / 2 + 8, Math.min(canvas.width - pip.w / 2 - 8, pip.x));
+        playTone(460, 0.05, 'sine', 0.05);
+      } else if (mode === 'tap') {
+        const dist = Math.hypot(pos.x - tapTarget.x, pos.y - tapTarget.y);
+        if (dist <= tapTarget.r + 10) {
           addScore(10);
-          spawnTarget();
+          spawnTapTarget();
         }
-      } else if (activeGame === 'dodger') {
-        const pos = getCanvasPos(e);
-        if (pos.x < canvas.width / 2) {
-          player.x = Math.max(8, player.x - 42);
-        } else {
-          player.x = Math.min(canvas.width - player.w - 8, player.x + 42);
-        }
-      } else if (activeGame === 'runner') {
-        triggerRunnerJump();
+      } else if (mode === 'zigzag') {
+        if (zz.dead) return restartCurrent();
+        zz.vy = -zz.vy;
+        playTone(560, 0.05, 'triangle', 0.05);
       }
     });
-
-    window.addEventListener('keydown', (e) => {
-      if (activeGame === 'runner' && (e.code === 'Space' || e.code === 'ArrowUp')) {
-        e.preventDefault();
-        triggerRunnerJump();
-      }
-    });
-
-    function drawCharacterBot(x, y, w, h, runCycle, onGround, crashed) {
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(x + w * 0.55, y);
-      ctx.lineTo(x + w * 0.55, y - 9);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(x + w * 0.55, y - 11, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = crashed ? '#f87171' : '#2dd4bf';
-      ctx.fill();
-
-      const bodyH = h - 9;
-      ctx.fillStyle = crashed ? '#ef4444' : '#38bdf8';
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, bodyH, 8);
-      ctx.fill();
-
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.roundRect(x + 5, y + 6, w - 10, 14, 5);
-      ctx.fill();
-
-      ctx.fillStyle = crashed ? '#fecaca' : '#f8fafc';
-      if (crashed) {
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText('X  X', x + 7, y + 17);
-      } else {
-        ctx.beginPath();
-        ctx.arc(x + 12, y + 13, 2.6, 0, Math.PI * 2);
-        ctx.arc(x + 22, y + 13, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const legSwing = onGround ? Math.sin(runCycle) * 5 : 4;
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-
-      ctx.beginPath();
-      ctx.moveTo(x + 11, y + bodyH);
-      ctx.lineTo(x + 11 + legSwing, y + h);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(x + 23, y + bodyH);
-      ctx.lineTo(x + 23 - legSwing, y + h);
-      ctx.stroke();
-    }
 
     function loopRunner() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const speed = 4.2 + Math.min(4.5, score / 120);
-      groundOffset = (groundOffset + speed) % 24;
+      const speed = 4.4 + Math.min(4.5, score / 120);
+      groundShift = (groundShift + speed) % 24;
 
       ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(0, groundY);
       ctx.lineTo(canvas.width, groundY);
       ctx.stroke();
 
       ctx.fillStyle = '#334155';
-      for (let gx = -groundOffset; gx < canvas.width; gx += 24) {
+      for (let gx = -groundShift; gx < canvas.width; gx += 24) {
         ctx.fillRect(gx, groundY + 7, 12, 3);
       }
 
-      if (!bot.crashed) {
+      if (!bot.dead) {
         if (!bot.onGround) {
           bot.y += bot.vy;
           bot.vy += bot.gravity;
@@ -343,117 +724,274 @@
             bot.onGround = true;
           }
         } else {
-          bot.runCycle += 0.28;
+          bot.step += 0.25;
         }
 
-        runnerSpawnCooldown--;
-        if (runnerSpawnCooldown <= 0) {
-          const obsH = Math.random() > 0.55 ? 34 : 22;
-          const obsW = obsH > 25 ? 18 : 24;
-          runnerObstacles.push({
-            x: canvas.width + 10,
-            y: groundY - obsH,
-            w: obsW,
-            h: obsH,
-            passed: false
-          });
-          runnerSpawnCooldown = Math.floor(56 + Math.random() * 42);
+        runCooldown--;
+        if (runCooldown <= 0) {
+          const h = Math.random() > 0.5 ? 34 : 22;
+          runObs.push({ x: canvas.width + 10, y: groundY - h, w: 20, h, passed: false });
+          runCooldown = Math.floor(55 + Math.random() * 40);
         }
 
-        for (let i = runnerObstacles.length - 1; i >= 0; i--) {
-          const ob = runnerObstacles[i];
+        for (let i = runObs.length - 1; i >= 0; i--) {
+          const ob = runObs[i];
           ob.x -= speed;
-
-          const hit =
-            bot.x + 5 < ob.x + ob.w - 2 &&
-            bot.x + bot.w - 5 > ob.x + 2 &&
-            bot.y + 4 < ob.y + ob.h &&
-            bot.y + bot.h - 2 > ob.y;
-
+          const hit = bot.x + 4 < ob.x + ob.w - 2 && bot.x + bot.w - 4 > ob.x + 2 && bot.y + bot.h > ob.y + 2;
           if (hit) {
-            bot.crashed = true;
-            document.getElementById('hint').textContent = 'Nabrak! Tap atau klik Mulai Ulang';
+            bot.dead = true;
+            playTone(180, 0.18, 'sawtooth', 0.08);
+            document.getElementById('hint').textContent = 'Nabrak! Tap layar untuk main lagi';
           }
-
           if (!ob.passed && ob.x + ob.w < bot.x) {
             ob.passed = true;
             addScore(10);
           }
-
-          if (ob.x + ob.w < -20) {
-            runnerObstacles.splice(i, 1);
-          }
+          if (ob.x + ob.w < -20) runObs.splice(i, 1);
         }
       }
 
-      for (const ob of runnerObstacles) {
+      for (const ob of runObs) {
         ctx.fillStyle = '#fb7185';
         ctx.beginPath();
         ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 4);
         ctx.fill();
       }
 
-      drawCharacterBot(bot.x, bot.y, bot.w, bot.h, bot.runCycle, bot.onGround, bot.crashed);
-
+      const bobOffset = bot.onGround ? Math.abs(Math.sin(bot.step)) * 3 : 0;
+      const lookY = !bot.onGround ? (bot.vy < 0 ? -2.2 : 2.2) : 0;
+      drawCharacterFace(bot.x, bot.y - bobOffset, bot.w, activeGame.color, {
+        dead: bot.dead,
+        lookX: 2.5,
+        lookY,
+        happy: !bot.dead && score > 0 && score % 30 === 0
+      });
       rafId = requestAnimationFrame(loopRunner);
+    }
+
+    function loopHop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      papi.tiltX *= 0.85;
+      if (!papi.dead) {
+        papi.vy += 0.34;
+        papi.y += papi.vy;
+
+        for (const p of plats) {
+          if (papi.vy > 0 && papi.x > p.x - 10 && papi.x < p.x + p.w + 10 && papi.y + papi.r >= p.y && papi.y + papi.r <= p.y + 12) {
+            papi.vy = -8.6;
+            playTone(540, 0.06, 'sine', 0.06);
+          }
+        }
+
+        if (papi.y < 110) {
+          const shift = 110 - papi.y;
+          papi.y = 110;
+          addScore(5);
+          for (const p of plats) {
+            p.y += shift;
+            if (p.y > canvas.height + 10) {
+              p.y = -10;
+              p.x = 20 + Math.random() * (canvas.width - p.w - 40);
+            }
+          }
+        }
+
+        if (papi.y > canvas.height + 20) {
+          papi.dead = true;
+          playTone(190, 0.18, 'sawtooth', 0.08);
+          document.getElementById('hint').textContent = 'Jatuh! Tap layar untuk ulang';
+        }
+      }
+
+      ctx.fillStyle = '#38bdf8';
+      for (const p of plats) {
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.w, 10, 5);
+        ctx.fill();
+      }
+
+      drawCharacterFace(papi.x - papi.r, papi.y - papi.r, papi.r * 2, activeGame.color, {
+        dead: papi.dead,
+        lookX: papi.tiltX,
+        lookY: papi.vy < 0 ? -2.2 : 2.2
+      });
+      rafId = requestAnimationFrame(loopHop);
+    }
+
+    function loopLane() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const laneW = canvas.width / 3;
+      bobaLook *= 0.85;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      for (let i = 1; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * laneW, 0);
+        ctx.lineTo(i * laneW, canvas.height);
+        ctx.stroke();
+      }
+
+      const px = bobaLane * laneW + laneW / 2 - 18;
+      const py = canvas.height - 46;
+
+      if (!bobaDead) {
+        bobaTimer++;
+        if (bobaTimer % 46 === 0) {
+          bobaObs.push({ lane: Math.floor(Math.random() * 3), y: -24, speed: 3.4 + Math.min(4, score / 100), passed: false });
+        }
+
+        for (let i = bobaObs.length - 1; i >= 0; i--) {
+          const ob = bobaObs[i];
+          ob.y += ob.speed;
+          const ox = ob.lane * laneW + laneW / 2 - 20;
+          if (ob.lane === bobaLane && ob.y + 22 > py && ob.y < py + 34) {
+            bobaDead = true;
+            playTone(180, 0.18, 'sawtooth', 0.08);
+            document.getElementById('hint').textContent = 'Kena rintangan! Tap untuk ulang';
+          }
+          if (!ob.passed && ob.y > py + 34) {
+            ob.passed = true;
+            addScore(10);
+          }
+          if (ob.y > canvas.height + 30) bobaObs.splice(i, 1);
+        }
+      }
+
+      for (const ob of bobaObs) {
+        const ox = ob.lane * laneW + laneW / 2 - 20;
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.roundRect(ox, ob.y, 40, 22, 6);
+        ctx.fill();
+      }
+
+      drawCharacterFace(px, py, 36, activeGame.color, {
+        dead: bobaDead,
+        lookX: bobaLook,
+        lookY: -1.5
+      });
+      rafId = requestAnimationFrame(loopLane);
+    }
+
+    function loopCatch() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pip.look *= 0.85;
+      dropTimer++;
+      if (dropTimer % 38 === 0) {
+        drops.push({ x: 24 + Math.random() * (canvas.width - 48), y: -12, r: 10, vy: 3.2 + Math.min(3.5, score / 110) });
+      }
+
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.y += d.vy;
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        const caught = d.y + d.r >= pip.y && d.y - d.r <= pip.y + pip.h && Math.abs(d.x - pip.x) < pip.w / 2 + d.r;
+        if (caught) {
+          drops.splice(i, 1);
+          addScore(10);
+          continue;
+        }
+        if (d.y > canvas.height + 20) drops.splice(i, 1);
+      }
+
+      drawCharacterFace(pip.x - 18, pip.y - 10, 36, activeGame.color, {
+        dead: false,
+        lookX: pip.look,
+        lookY: -2
+      });
+      rafId = requestAnimationFrame(loopCatch);
     }
 
     function loopTap() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      target.life -= 1;
-      if (target.life <= 0) spawnTarget();
+      tapTarget.life--;
+      if (tapTarget.life <= 0) {
+        spawnTapTarget();
+      }
 
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fill();
+      ctx.arc(tapTarget.x, tapTarget.y, tapTarget.r + 6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const size = tapTarget.r * 2;
+      drawCharacterFace(tapTarget.x - tapTarget.r, tapTarget.y - tapTarget.r, size, activeGame ? activeGame.color : '#38bdf8', {
+        dead: false,
+        lookX: Math.sin(animClock * 2) * 2,
+        lookY: Math.cos(animClock * 2) * 1.5
+      });
 
       rafId = requestAnimationFrame(loopTap);
     }
 
-    function loopDodger() {
+    function loopZigzag() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      spawnTimer++;
-      if (spawnTimer % 42 === 0) {
-        obstacles.push({
-          x: 10 + Math.random() * (canvas.width - 54),
-          y: -20,
-          w: 44,
-          h: 18,
-          speed: 2.6 + Math.min(4, score / 80)
-        });
-      }
+      if (!zz.dead) {
+        zz.x += zz.vx + Math.min(2.2, score / 160);
+        zz.y += zz.vy;
 
-      ctx.fillStyle = '#4ade80';
-      ctx.fillRect(player.x, player.y, player.w, player.h);
-
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        const ob = obstacles[i];
-        ob.y += ob.speed;
-        ctx.fillStyle = '#f87171';
-        ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
-
-        const hit =
-          player.x < ob.x + ob.w &&
-          player.x + player.w > ob.x &&
-          player.y < ob.y + ob.h &&
-          player.y + player.h > ob.y;
-
-        if (hit) {
-          document.getElementById('hint').textContent = 'Kena blok! Klik Mulai Ulang';
-          return;
+        if (zz.y - zz.r < 12 || zz.y + zz.r > canvas.height - 12) {
+          zz.vy = -zz.vy;
         }
 
-        if (ob.y > canvas.height) {
-          obstacles.splice(i, 1);
-          addScore(5);
+        if (zz.x - zz.r > canvas.width) {
+          zz.x = -zz.r;
+          addScore(10);
+        }
+
+        zzTimer++;
+        if (zzTimer % 52 === 0) {
+          const topGap = Math.random() > 0.5;
+          zzWalls.push({
+            x: canvas.width + 10,
+            y: topGap ? 14 : canvas.height - 94,
+            w: 22,
+            h: 80
+          });
+        }
+
+        for (let i = zzWalls.length - 1; i >= 0; i--) {
+          const w = zzWalls[i];
+          w.x -= 3.2 + Math.min(2.5, score / 150);
+
+          const hit =
+            zz.x + zz.r - 4 > w.x &&
+            zz.x - zz.r + 4 < w.x + w.w &&
+            zz.y + zz.r - 4 > w.y &&
+            zz.y - zz.r + 4 < w.y + w.h;
+
+          if (hit) {
+            zz.dead = true;
+            playTone(180, 0.18, 'sawtooth', 0.08);
+            document.getElementById('hint').textContent = 'Kena rintangan! Tap untuk ulang';
+          }
+
+          if (w.x + w.w < -30) zzWalls.splice(i, 1);
         }
       }
 
-      rafId = requestAnimationFrame(loopDodger);
+      for (const w of zzWalls) {
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.roundRect(w.x, w.y, w.w, w.h, 5);
+        ctx.fill();
+      }
+
+      drawCharacterFace(zz.x - zz.r, zz.y - zz.r, zz.r * 2, activeGame.color, {
+        dead: zz.dead,
+        lookX: 2.5,
+        lookY: zz.vy > 0 ? 2.2 : -2.2
+      });
+      rafId = requestAnimationFrame(loopZigzag);
     }
 
-    refreshBestUI();
+    renderCatalog();
   </script>
 </body>
 </html>
